@@ -5,6 +5,7 @@
  * @param {string} prevButtonID - id of the "<" button
  * @param {string} nextButtonID - id of the ">" button
  * @param {{imageSrc: string, isVideo: boolean, isBottomAligned: boolean, galleryTextHeader: string, galleryTextBody: string}[]} items - one object per slide
+ * @returns {() => void} cleanup that removes the button listeners (call it before re-initializing the same gallery)
  */
 function initGallery(imageID, textID, prevButtonID, nextButtonID, items) {
     const galleryImageContainer = document.getElementById(imageID);
@@ -36,15 +37,23 @@ function initGallery(imageID, textID, prevButtonID, nextButtonID, items) {
         nextButton.disabled = (index === items.length - 1);
     }
 
-    prevButton.addEventListener("click", () => {
-        index -= 1;
+    function goPrev() {
+        index = Math.max(index - 1, 0);
         render();
-    });
+    }
 
-    nextButton.addEventListener("click", () => {
-        index += 1;
+    function goNext() {
+        index = Math.min(index + 1, items.length - 1);
         render();
-    });
+    }
+
+    prevButton.addEventListener("click", goPrev);
+    nextButton.addEventListener("click", goNext);
 
     render();
+
+    return () => {
+        prevButton.removeEventListener("click", goPrev);
+        nextButton.removeEventListener("click", goNext);
+    };
 }
